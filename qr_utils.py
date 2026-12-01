@@ -1,16 +1,24 @@
+import re
 
-from pathlib import Path
 import qrcode
 
-BASE_DIR = Path(__file__).resolve().parent
-QR_DIR = BASE_DIR / "qr_kendaraan"
-QR_DIR.mkdir(exist_ok=True)
+import config
+
+_POLA_ID_QR = re.compile(r"SP-[0-9A-F]{8}")
+
+
+def id_qr_valid(id_qr):
+    return bool(id_qr) and _POLA_ID_QR.fullmatch(id_qr) is not None
+
+
+def lokasi_qr(id_qr):
+    # Validasi ketat sekaligus mencegah path traversal pada nama berkas.
+    if not id_qr_valid(id_qr):
+        raise ValueError("ID QR tidak valid")
+    return config.QR_DIR / f"{id_qr}.png"
 
 
 def buat_qr(id_qr):
-    lokasi = QR_DIR / f"{id_qr}.png"
-
-    gambar = qrcode.make(id_qr)
-    gambar.save(lokasi)
-
+    lokasi = lokasi_qr(id_qr)
+    qrcode.make(id_qr).save(lokasi)
     return lokasi

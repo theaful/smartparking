@@ -1,34 +1,26 @@
-
 from abc import ABC, abstractmethod
 
 
 class MetodePembayaran(ABC):
+    nama: str
+
     @abstractmethod
-    def proses_pembayaran(self, jumlah):
-        pass
+    def instruksi(self) -> str:
+        """Teks petunjuk yang ditampilkan ke pengguna."""
 
 
 class PembayaranQRIS(MetodePembayaran):
-    def proses_pembayaran(self, jumlah):
-        print("\n=== SIMULASI QRIS ===")
-        print("Tagihan: Rp", format(jumlah, ","))
-        print("QR pembayaran simulasi ditampilkan.")
+    nama = "QRIS"
 
-        konfirmasi = input(
-            "Simulasikan pembayaran berhasil? (y/n): "
-        ).strip().lower()
-
-        return konfirmasi == "y"
+    def instruksi(self):
+        return "Pindai kode QRIS dengan aplikasi pembayaranmu."
 
 
 class PembayaranEMoney(MetodePembayaran):
-    def proses_pembayaran(self, jumlah):
-        print("\n=== SIMULASI E-MONEY ===")
-        print("Tagihan: Rp", format(jumlah, ","))
-        print("Simulasi kartu ditempelkan ke mesin.")
+    nama = "E-Money"
 
-        konfirmasi = input(
-            "Simulasikan transaksi berhasil? (y/n): "
-        ).strip().lower()
+    def instruksi(self):
+        return "Tempelkan kartu E-Money ke mesin."
 
-        return konfirmasi == "y"
+
+METODE = {m.nama: m for m in (PembayaranQRIS(), PembayaranEMoney())}

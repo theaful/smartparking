@@ -1,19 +1,23 @@
-
 import sqlite3
-from pathlib import Path
+from contextlib import contextmanager
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "database"
-DB_PATH = DATA_DIR / "smartpark.db"
-
-DATA_DIR.mkdir(exist_ok=True)
+import config
 
 
+@contextmanager
 def koneksi():
-    conn = sqlite3.connect(DB_PATH)
+    """Koneksi SQLite: commit bila sukses, rollback bila gagal, selalu ditutup."""
+    conn = sqlite3.connect(config.DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def inisialisasi_database():
@@ -38,10 +42,16 @@ def inisialisasi_database():
             id_qr TEXT NOT NULL,
             waktu_masuk TEXT NOT NULL,
             waktu_keluar TEXT,
-            durasi_jam INTEGER DEFAULT 0,
-            biaya INTEGER DEFAULT 0,
+            durasi_jam INTEGER NOT NULL DEFAULT 0,
+            biaya INTEGER NOT NULL DEFAULT 0 CHECK(biaya >= 0),
             metode_pembayaran TEXT,
-            status TEXT NOT NULL DEFAULT 'Berlangsung',
+            status TEXT NOT NULL DEFAULT 'Berlangsung'
+                CHECK(status IN ('Berlangsung', 'Lunas')),
             FOREIGN KEY (id_qr) REFERENCES kendaraan(id_qr)
         );
+
+        -- Satu kendaraan hanya boleh punya satu transaksi aktif
+        -- (mencegah dobel masuk walau dua permintaan datang bersamaan).
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_transaksi_aktif
+            ON transaksi(id_qr) WHERE status = 'Berlangsung';
         """)
