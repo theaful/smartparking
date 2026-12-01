@@ -1,16 +1,34 @@
+
 from abc import ABC, abstractmethod
+
 
 class MetodePembayaran(ABC):
     @abstractmethod
-    def bayar(self, nominal):
+    def proses_pembayaran(self, jumlah):
         pass
 
+
 class PembayaranQRIS(MetodePembayaran):
-    def bayar(self, nominal):
-        print(f"Simulasi pembayaran QRIS sebesar Rp{nominal:,}".replace(",", "."))
-        return input("Konfirmasi pembayaran berhasil? (y/n): ").strip().lower() == "y"
+    def proses_pembayaran(self, jumlah):
+        print("\n=== SIMULASI QRIS ===")
+        print("Tagihan: Rp", format(jumlah, ","))
+        print("QR pembayaran simulasi ditampilkan.")
+
+        konfirmasi = input(
+            "Simulasikan pembayaran berhasil? (y/n): "
+        ).strip().lower()
+
+        return konfirmasi == "y"
+
 
 class PembayaranEMoney(MetodePembayaran):
-    def bayar(self, nominal):
-        print(f"Simulasi pembayaran E-Money sebesar Rp{nominal:,}".replace(",", "."))
-        return input("Konfirmasi pembayaran berhasil? (y/n): ").strip().lower() == "y"
+    def proses_pembayaran(self, jumlah):
+        print("\n=== SIMULASI E-MONEY ===")
+        print("Tagihan: Rp", format(jumlah, ","))
+        print("Simulasi kartu ditempelkan ke mesin.")
+
+        konfirmasi = input(
+            "Simulasikan transaksi berhasil? (y/n): "
+        ).strip().lower()
+
+        return konfirmasi == "y"

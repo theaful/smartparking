@@ -1,100 +1,74 @@
+
 from datetime import datetime
 import math
-from config import TARIF
+
 from database import koneksi
 
-FMT = "%Y-%m-%d %H:%M:%S"
 
 class TransaksiParkir:
-    @staticmethod
-    def mulai_parkir(id_qr, mall_id):
+    TARIF_PER_JAM = {
+        "Motor": 3000,
+        "Mobil": 5000
+    }
+
+    def __init__(self, id_qr, kendaraan, waktu_masuk=None):
+        self.id_qr = id_qr
+        self.kendaraan = kendaraan
+        self.waktu_masuk = waktu_masuk or datetime.now()
+        self.waktu_keluar = None
+        self.durasi_jam = 0
+        self.biaya = 0
+
+    def simpan_masuk(self):
         with koneksi() as conn:
-            aktif = conn.execute("""
-                SELECT id FROM transaksi
-                WHERE id_qr = ? AND status IN ('Berlangsung', 'Menunggu Pembayaran')
-                LIMIT 1
-            """, (id_qr,)).fetchone()
-            if aktif:
-                print("Kendaraan masih memiliki transaksi parkir aktif.")
-                return False
-
             conn.execute("""
-                INSERT INTO transaksi(id_qr, mall_masuk_id, waktu_masuk, status)
-                VALUES (?, ?, ?, 'Berlangsung')
-            """, (id_qr, mall_id, datetime.now().strftime(FMT)))
-        print("Kendaraan berhasil tercatat masuk.")
-        return True
+                INSERT INTO transaksi
+                (id_qr, waktu_masuk, status)
+                VALUES (?, ?, 'Berlangsung')
+            """, (
+                self.id_qr,
+                self.waktu_masuk.isoformat(timespec="seconds")
+            ))
 
-    @staticmethod
-    def hitung_tagihan(id_qr, mall_keluar_id):
-        with koneksi() as conn:
-            trx = conn.execute("""
-                SELECT t.*, k.jenis
-                FROM transaksi t JOIN kendaraan k ON t.id_qr = k.id_qr
-                WHERE t.id_qr = ? AND t.status = 'Berlangsung'
-                ORDER BY t.id DESC LIMIT 1
-            """, (id_qr,)).fetchone()
+    def hitung_tagihan(self):
+        self.waktu_keluar = datetime.now()
+        detik = (
+            self.waktu_keluar - self.waktu_masuk
+        ).total_seconds()
 
-            if not trx:
-                print("Tidak ada transaksi parkir aktif untuk kendaraan ini.")
-                return None
+        self.durasi_jam = max(1, math.ceil(detik / 3600))
+        tarif = self.TARIF_PER_JAM[self.kendaraan.jenis]
+        self.biaya = self.durasi_jam * tarif
 
-            if trx["mall_masuk_id"] != mall_keluar_id:
-                print("Lokasi keluar berbeda dengan lokasi masuk.")
-                print("Untuk versi ini, kendaraan harus keluar di mall tempat masuk.")
-                return None
+        return self.biaya
 
-            sekarang = datetime.now()
-            masuk = datetime.strptime(trx["waktu_masuk"], FMT)
-            durasi_detik = max(0, (sekarang - masuk).total_seconds())
-            jam = max(1, math.ceil(durasi_detik / 3600))
-            biaya = jam * TARIF[trx["jenis"]]
-            conn.execute("""
-                UPDATE transaksi
-                SET waktu_keluar = ?, durasi_jam = ?, biaya = ?,
-                    mall_keluar_id = ?, status = 'Menunggu Pembayaran'
-                WHERE id = ?
-            """, (sekarang.strftime(FMT), jam, biaya, mall_keluar_id, trx["id"]))
-            return {"id": trx["id"], "biaya": biaya, "jam": jam}
-
-    @staticmethod
-    def selesaikan_pembayaran(transaksi_id, metode):
+    def simpan_tagihan(self):
         with koneksi() as conn:
             conn.execute("""
                 UPDATE transaksi
-                SET metode_pembayaran = ?, status = 'Lunas'
-                WHERE id = ? AND status = 'Menunggu Pembayaran'
-            """, (metode, transaksi_id))
+                SET waktu_keluar = ?,
+                    durasi_jam = ?,
+                    biaya = ?
+                WHERE id_qr = ?
+                  AND status = 'Berlangsung'
+            """, (
+                self.waktu_keluar.isoformat(timespec="seconds"),
+                self.durasi_jam,
+                self.biaya,
+                self.id_qr
+            ))
 
-    @staticmethod
-    def batalkan_tagihan(transaksi_id):
-        # Bila simulasi pembayaran gagal, transaksi dapat dihitung ulang saat dicoba lagi.
-        with koneksi() as conn:
-            conn.execute("""
-                UPDATE transaksi
-                SET waktu_keluar = NULL, durasi_jam = NULL, biaya = NULL,
-                    mall_keluar_id = NULL, status = 'Berlangsung'
-                WHERE id = ? AND status = 'Menunggu Pembayaran'
-            """, (transaksi_id,))
+    def tampilkan_tagihan(self):
+        print("\n=== TAGIHAN PARKIR ===")
+        print("Nomor Polisi:", self.kendaraan.nomor_polisi)
+        print("Waktu Masuk :", self.waktu_masuk.strftime(
+            "%d-%m-%Y %H:%M:%S"
+        ))
 
-    @staticmethod
-    def riwayat(id_qr=None, mall_id=None):
-        sql = """
-            SELECT t.*, k.nomor_polisi, k.jenis,
-                   mi.nama AS mall_masuk, mo.nama AS mall_keluar
-            FROM transaksi t
-            JOIN kendaraan k ON t.id_qr = k.id_qr
-            JOIN mall mi ON t.mall_masuk_id = mi.id
-            LEFT JOIN mall mo ON t.mall_keluar_id = mo.id
-            WHERE 1=1
-        """
-        params = []
-        if id_qr:
-            sql += " AND t.id_qr = ?"
-            params.append(id_qr)
-        if mall_id:
-            sql += " AND t.mall_masuk_id = ?"
-            params.append(mall_id)
-        sql += " ORDER BY t.id DESC"
-        with koneksi() as conn:
-            return conn.execute(sql, params).fetchall()
+        if self.waktu_keluar:
+            print("Waktu Keluar:", self.waktu_keluar.strftime(
+                "%d-%m-%Y %H:%M:%S"
+            ))
+
+        print("Durasi      :", self.durasi_jam, "jam")
+        print("Total       : Rp", format(self.biaya, ","))
