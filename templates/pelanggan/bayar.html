@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Tagihan · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Tagihan parkir</h1>
+<div class="panel">
+  <dl>
+    <dt>Nomor polisi</dt><dd class="plat">{{ trx.nomor_polisi }}</dd>
+    <dt>Jenis</dt><dd>{{ trx.jenis }}</dd>
+    <dt>Waktu masuk</dt><dd>{{ trx.waktu_masuk|tgl }}</dd>
+    <dt>Waktu keluar</dt><dd>{{ trx.waktu_keluar|tgl }}</dd>
+    <dt>Durasi</dt><dd>{{ trx.durasi_jam }} jam</dd>
+    <dt>Total</dt><dd class="total">{{ trx.biaya|rp }}</dd>
+  </dl>
+</div>
+
+{% if trx.status == 'Lunas' %}
+  <p class="lead">Lunas dengan {{ trx.metode_pembayaran }}. Gerbang keluar terbuka.</p>
+  <a class="btn primary" href="{{ url_for('keluar') }}">Kendaraan berikutnya</a>
+{% elif simulasi %}
+<form method="post" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Metode pembayaran</h2>
+  {% for nama, m in metode.items() %}
+  <label class="pilih"><input type="radio" name="metode" value="{{ nama }}" required> {{ nama }}</label>
+  <p class="catatan">{{ m.instruksi() }}</p>
+  {% endfor %}
+  <p class="catatan">Mode simulasi: pilih hasil pembayaran di bawah.</p>
+  <div class="row">
+    <button class="btn primary" name="hasil" value="berhasil">Simulasikan berhasil</button>
+    <button class="btn" name="hasil" value="gagal">Simulasikan gagal</button>
+  </div>
+</form>
+{% else %}
+<p class="lead">Menunggu konfirmasi pembayaran dari penyedia pembayaran.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SmartPark QR{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="portal-{{ portal }}">
+<header class="bar">
+  <a class="brand" href="{% block brand_url %}/{% endblock %}"><span class="p">P</span>SmartPark QR <span class="portal">{{ portal }}</span></a>
+  <nav>{% block nav %}{% endblock %}</nav>
+</header>
+<main>
+  {% for kategori, pesan in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ kategori }}" role="status">{{ pesan }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

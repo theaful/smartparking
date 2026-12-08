@@ -1,7 +1,5 @@
 import re
 
-import qrcode
-
 import config
 
 _POLA_ID_QR = re.compile(r"SP-[0-9A-F]{8}")
@@ -19,6 +17,8 @@ def lokasi_qr(id_qr):
 
 
 def buat_qr(id_qr):
+    import qrcode  # impor malas: aplikasi dan uji tetap bisa dimuat tanpa library gambar
+
     lokasi = lokasi_qr(id_qr)
     qrcode.make(id_qr).save(lokasi)
     return lokasi

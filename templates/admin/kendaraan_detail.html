@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Detail kendaraan · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Detail kendaraan</h1>
+<div class="panel kartu">
+  <img src="{{ url_for('gambar_qr', id_qr=kendaraan.id_qr) }}" alt="QR {{ kendaraan.id_qr }}" width="220" height="220">
+  <dl>
+    <dt>ID QR</dt><dd class="plat">{{ kendaraan.id_qr }}</dd>
+    <dt>Nomor polisi</dt><dd>{{ kendaraan.nomor_polisi }}</dd>
+    <dt>Jenis</dt><dd>{{ kendaraan.jenis }}</dd>
+    <dt>Nama</dt><dd>{{ kendaraan.nama_pengguna }}</dd>
+    <dt>Email</dt><dd>{{ kendaraan.email }}</dd>
+  </dl>
+</div>
+<div class="row">
+  <a class="btn primary" href="{{ url_for('gambar_qr', id_qr=kendaraan.id_qr) }}" download="{{ kendaraan.id_qr }}.png">Unduh QR</a>
+  <a class="btn" href="{{ url_for('daftar_kendaraan') }}">Kembali ke daftar</a>
+</div>
+{% endblock %}

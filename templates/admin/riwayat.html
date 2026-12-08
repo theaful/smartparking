@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Riwayat · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Riwayat transaksi</h1>
+{% if data %}
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Nama</th><th>Nomor polisi</th><th>Masuk</th><th>Keluar</th><th>Biaya</th><th>Metode</th><th>Status</th></tr>
+  {% for d in data %}
+  <tr><td>{{ d.id }}</td><td>{{ d.nama }}</td><td class="plat">{{ d.nomor_polisi }}</td>
+  <td>{{ d.waktu_masuk|tgl }}</td><td>{{ d.waktu_keluar|tgl }}</td>
+  <td>{{ d.biaya|rp }}</td><td>{{ d.metode_pembayaran or '-' }}</td>
+  <td><span class="tag {{ d.status|lower }}">{{ d.status }}</span></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">Belum ada transaksi. Transaksi tercatat saat kendaraan masuk lewat gerbang di portal pelanggan.</p>
+{% endif %}
+{% endblock %}

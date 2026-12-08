@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sedang parkir: {{ parkir|length }} kendaraan</h1>
+<p class="lead">{{ terdaftar }} kendaraan terdaftar. Pendapatan hari ini {{ pendapatan|rp }}.</p>
+<div class="row">
+  <a class="btn primary" href="{{ url_for('daftar_kendaraan') }}">Kendaraan terdaftar</a>
+  <a class="btn" href="{{ url_for('riwayat') }}">Riwayat transaksi</a>
+</div>
+<h2>Di area parkir sekarang</h2>
+{% if parkir %}
+<div class="scroll"><table>
+  <tr><th>Nomor polisi</th><th>Jenis</th><th>Pemilik</th><th>Masuk</th></tr>
+  {% for p in parkir %}
+  <tr><td class="plat">{{ p.nomor_polisi }}</td><td>{{ p.jenis }}</td><td>{{ p.nama }}</td><td>{{ p.waktu_masuk|tgl }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">Area parkir kosong. Kendaraan yang masuk lewat gerbang di portal pelanggan akan muncul di sini.</p>
+{% endif %}
+{% endblock %}

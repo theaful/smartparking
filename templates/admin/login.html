@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Masuk admin · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Masuk admin</h1>
+<p class="lead">Data kendaraan, riwayat transaksi, dan ringkasan hanya untuk admin.</p>
+<form method="post" action="{{ url_for('login', next=tujuan) if tujuan else url_for('login') }}" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <button class="btn primary">Masuk</button>
+</form>
+{% endblock %}

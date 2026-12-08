@@ -1,0 +1,7 @@
+{% extends "dasar.html" %}
+{% block brand_url %}{{ url_for('beranda') }}{% endblock %}
+{% block nav %}
+  <a href="{{ url_for('registrasi_kendaraan') }}">Daftar kendaraan</a>
+  <a href="{{ url_for('masuk') }}">Gerbang masuk</a>
+  <a href="{{ url_for('keluar') }}">Gerbang keluar</a>
+{% endblock %}

@@ -10,6 +10,7 @@ def koneksi():
     conn = sqlite3.connect(config.DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA synchronous = NORMAL")  # aman bersama mode WAL, commit jauh lebih cepat
     try:
         yield conn
         conn.commit()
@@ -22,6 +23,8 @@ def koneksi():
 
 def inisialisasi_database():
     with koneksi() as conn:
+        # WAL: pembaca (halaman admin) tidak saling memblokir penulis (gerbang masuk/keluar).
+        conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS pengguna (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,4 +57,8 @@ def inisialisasi_database():
         -- (mencegah dobel masuk walau dua permintaan datang bersamaan).
         CREATE UNIQUE INDEX IF NOT EXISTS idx_transaksi_aktif
             ON transaksi(id_qr) WHERE status = 'Berlangsung';
+
+        -- Mempercepat ringkasan pendapatan harian pada halaman admin.
+        CREATE INDEX IF NOT EXISTS idx_transaksi_lunas_keluar
+            ON transaksi(waktu_keluar) WHERE status = 'Lunas';
         """)

@@ -2,7 +2,7 @@
 import math
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import uuid4
 
 from config import JENIS_KENDARAAN, TARIF_PER_JAM
@@ -32,22 +32,29 @@ def _format_plat(teks):
 
 
 # ---------- Kendaraan ----------
-def cari_kendaraan(id_qr):
+def _ambil_kendaraan(conn, id_qr):
+    """Cari kendaraan memakai koneksi yang sudah terbuka (tanpa koneksi baru)."""
     if not id_qr_valid(id_qr):
         return None
-    with koneksi() as conn:
-        d = conn.execute("""
-            SELECT k.id_qr, p.nama, p.email, k.nomor_polisi, k.jenis
-            FROM kendaraan k JOIN pengguna p ON p.id = k.pengguna_id
-            WHERE k.id_qr = ?
-        """, (id_qr,)).fetchone()
+    d = conn.execute("""
+        SELECT k.id_qr, p.nama, p.email, k.nomor_polisi, k.jenis
+        FROM kendaraan k JOIN pengguna p ON p.id = k.pengguna_id
+        WHERE k.id_qr = ?
+    """, (id_qr,)).fetchone()
     if d is None:
         return None
     return Kendaraan(d["id_qr"], d["nama"], d["email"], d["nomor_polisi"], d["jenis"])
 
 
-def _wajib_terdaftar(id_qr):
-    kendaraan = cari_kendaraan(id_qr)
+def cari_kendaraan(id_qr):
+    if not id_qr_valid(id_qr):
+        return None
+    with koneksi() as conn:
+        return _ambil_kendaraan(conn, id_qr)
+
+
+def _wajib_terdaftar(conn, id_qr):
+    kendaraan = _ambil_kendaraan(conn, id_qr)
     if kendaraan is None:
         raise KesalahanLayanan("QR tidak terdaftar. Gerbang tetap tertutup.")
     return kendaraan
@@ -83,7 +90,7 @@ def daftarkan_kendaraan(nama, email, nomor_polisi, jenis):
         raise KesalahanLayanan("Registrasi gagal. Nomor polisi sudah terdaftar.")
 
     buat_qr(id_qr)
-    return cari_kendaraan(id_qr)
+    return Kendaraan(id_qr, nama, email, plat, jenis)
 
 
 # ---------- Parkir ----------
@@ -94,10 +101,10 @@ def hitung_biaya(jenis, waktu_masuk, waktu_keluar):
 
 
 def catat_masuk(id_qr):
-    kendaraan = _wajib_terdaftar(id_qr)
     waktu = datetime.now().replace(microsecond=0)
     try:
         with koneksi() as conn:
+            kendaraan = _wajib_terdaftar(conn, id_qr)
             conn.execute(
                 "INSERT INTO transaksi (id_qr, waktu_masuk, status) "
                 "VALUES (?, ?, 'Berlangsung')", (id_qr, waktu.isoformat()))
@@ -108,8 +115,8 @@ def catat_masuk(id_qr):
 
 def buat_tagihan(id_qr):
     """Hitung & simpan tagihan transaksi aktif; kembalikan id transaksinya."""
-    kendaraan = _wajib_terdaftar(id_qr)
     with koneksi() as conn:
+        kendaraan = _wajib_terdaftar(conn, id_qr)
         trx = conn.execute("""
             SELECT id, waktu_masuk FROM transaksi
             WHERE id_qr = ? AND status = 'Berlangsung'
@@ -154,13 +161,14 @@ def bayar(trx_id, metode, berhasil):
 
 # ---------- Laporan ----------
 def statistik():
-    hari_ini = datetime.now().strftime("%Y-%m-%d")
+    hari_ini = datetime.now().date()
+    awal, akhir = hari_ini.isoformat(), (hari_ini + timedelta(days=1)).isoformat()
     with koneksi() as conn:
         terdaftar = conn.execute("SELECT COUNT(*) FROM kendaraan").fetchone()[0]
         pendapatan = conn.execute("""
             SELECT COALESCE(SUM(biaya), 0) FROM transaksi
-            WHERE status = 'Lunas' AND waktu_keluar LIKE ?
-        """, (hari_ini + "%",)).fetchone()[0]
+            WHERE status = 'Lunas' AND waktu_keluar >= ? AND waktu_keluar < ?
+        """, (awal, akhir)).fetchone()[0]
         parkir = conn.execute("""
             SELECT t.waktu_masuk, k.nomor_polisi, k.jenis, p.nama
             FROM transaksi t

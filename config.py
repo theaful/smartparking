@@ -16,6 +16,17 @@ SIMULASI_PEMBAYARAN = os.environ.get("SMARTPARK_SIMULASI", "1") == "1"
 # Aktifkan (SMARTPARK_HTTPS=1) bila situs dilayani lewat HTTPS.
 COOKIE_AMAN = os.environ.get("SMARTPARK_HTTPS", "0") == "1"
 
+# Dua aplikasi Flask terpisah yang memakai database yang sama:
+#   admin     -> data kendaraan, riwayat, ringkasan (login password)
+#   pelanggan -> registrasi kendaraan, gerbang masuk/keluar, pembayaran (publik)
+HOST_ADMIN = os.environ.get("SMARTPARK_HOST_ADMIN", "127.0.0.1")
+PORT_ADMIN = int(os.environ.get("SMARTPARK_PORT_ADMIN", "5001"))
+# Ubah ke 0.0.0.0 bila portal pelanggan harus bisa diakses dari HP di jaringan yang sama
+# (kamera browser di luar localhost butuh HTTPS).
+HOST_PELANGGAN = os.environ.get("SMARTPARK_HOST_PELANGGAN", "127.0.0.1")
+PORT_PELANGGAN = int(os.environ.get("SMARTPARK_PORT_PELANGGAN", "5000"))
+URL_PELANGGAN = os.environ.get("SMARTPARK_URL_PELANGGAN", f"http://127.0.0.1:{PORT_PELANGGAN}")
+
 DATA_DIR.mkdir(exist_ok=True)
 QR_DIR.mkdir(exist_ok=True)
 

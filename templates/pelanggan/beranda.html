@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Selamat datang di SmartPark QR</h1>
+<p class="lead">Daftarkan kendaraan satu kali, lalu cukup pindai QR untuk masuk dan keluar area parkir.</p>
+<div class="aksi">
+  <div class="panel"><h2>Belum punya QR?</h2><p class="catatan">Daftarkan kendaraan dan dapatkan kode QR-nya.</p>
+    <a class="btn primary" href="{{ url_for('registrasi_kendaraan') }}">Daftar kendaraan</a></div>
+  <div class="panel"><h2>Masuk parkir</h2><p class="catatan">Pindai QR di gerbang masuk.</p>
+    <a class="btn" href="{{ url_for('masuk') }}">Gerbang masuk</a></div>
+  <div class="panel"><h2>Keluar parkir</h2><p class="catatan">Lihat tagihan dan bayar di gerbang keluar.</p>
+    <a class="btn" href="{{ url_for('keluar') }}">Gerbang keluar</a></div>
+</div>
+{% endblock %}

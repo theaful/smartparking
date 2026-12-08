@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kendaraan · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Kendaraan terdaftar</h1>
+{% if data %}
+<div class="scroll"><table>
+  <tr><th>Nama</th><th>Nomor polisi</th><th>Jenis</th><th>ID QR</th><th></th></tr>
+  {% for d in data %}
+  <tr><td>{{ d.nama }}<br><small>{{ d.email }}</small></td><td class="plat">{{ d.nomor_polisi }}</td><td>{{ d.jenis }}</td><td>{{ d.id_qr }}</td>
+  <td><a href="{{ url_for('detail_kendaraan', id_qr=d.id_qr) }}">Lihat QR</a></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<p class="empty">Belum ada kendaraan terdaftar. Pendaftaran dilakukan pelanggan lewat portal pelanggan.</p>
+<a class="btn primary" href="{{ url_pelanggan }}/registrasi" target="_blank" rel="noopener">Buka halaman registrasi pelanggan</a>
+{% endif %}
+{% endblock %}

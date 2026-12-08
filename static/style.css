@@ -1,0 +1,54 @@
+:root{--aspal:#23272b;--garis:#f5c518;--beton:#eceeea;--putih:#fff;--hijau:#1e7b4f;--merah:#b3261e;--teks:#1d2024;--abu:#5d646b}
+@media (prefers-color-scheme:dark){:root{--beton:#171a1d;--putih:#23272b;--teks:#eceeea;--abu:#a3abb2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--beton);color:var(--teks);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,.brand,.total{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:.01em}
+h1{font-size:2.4rem;line-height:1.1;margin:.2em 0 .3em}
+h2{font-size:1.5rem;margin:1.6em 0 .5em}
+.bar{background:var(--aspal);display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-content:space-between;padding:.8rem 1.5rem;border-bottom:4px solid var(--garis)}
+.brand{color:#fff;text-decoration:none;font-size:1.6rem;display:flex;align-items:center;gap:.6rem}
+.brand .p{background:var(--garis);color:var(--aspal);width:2rem;height:2rem;border-radius:.3rem;display:grid;place-items:center}
+nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+nav a{color:#d8dce0;text-decoration:none;font-weight:500;padding:.2rem 0}
+nav a:hover,nav a:focus-visible{color:var(--garis)}
+main{max-width:60rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+.lead{color:var(--abu);max-width:40rem;margin:0 0 1.5rem}
+.panel{background:var(--putih);border:2px solid var(--aspal);border-radius:.5rem;padding:1.4rem;max-width:34rem;margin-bottom:1.2rem}
+.panel h2{margin-top:0}
+label{display:block;font-weight:600;margin:.9rem 0 .3rem}
+input,select{width:100%;padding:.7rem .8rem;font:inherit;color:inherit;background:var(--beton);border:2px solid var(--aspal);border-radius:.4rem}
+input:focus-visible,select:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--garis);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}
+.btn{font:inherit;font-weight:600;padding:.7rem 1.2rem;border-radius:.4rem;border:2px solid var(--aspal);background:var(--putih);color:var(--teks);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--garis);color:#23272b}
+.btn:hover{filter:brightness(.95)}
+.panel>.btn{margin-top:1.3rem}
+.flash{padding:.8rem 1rem;border-radius:.4rem;margin-bottom:1rem;font-weight:500;border-left:6px solid}
+.flash.ok{background:#dff1e7;color:#12482d;border-color:var(--hijau)}
+.flash.error{background:#f8e0de;color:#6e1712;border-color:var(--merah)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--putih);border:2px solid var(--aspal)}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid #8883;white-space:nowrap}
+th{background:var(--aspal);color:#fff;font-weight:600}
+small{color:var(--abu)}
+.plat{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.15rem}
+.empty{color:var(--abu);margin:1rem 0}
+dl{display:grid;grid-template-columns:9rem 1fr;gap:.45rem 1rem;margin:0}
+dt{color:var(--abu)}dd{margin:0;font-weight:500}
+.total{font-size:2rem}
+.kartu{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center}
+.kartu img{background:#fff;padding:.5rem;border-radius:.4rem}
+.pilih{display:flex;align-items:center;gap:.6rem;font-weight:500}
+.pilih input{width:auto}
+.catatan{color:var(--abu);font-size:.9rem;margin:1rem 0 0}
+.tag{padding:.1rem .6rem;border-radius:1rem;font-size:.85rem;font-weight:600}
+.tag.lunas{background:#dff1e7;color:#12482d}.tag.berlangsung{background:#fdf0bd;color:#5a4600}
+@media (max-width:30rem){h1{font-size:2rem}dl{grid-template-columns:1fr}}
+.nav-form{display:inline;margin:0}
+.nav-form button{background:none;border:0;padding:.2rem 0;font:inherit;font-weight:500;color:#d8dce0;cursor:pointer}
+.nav-form button:hover,.nav-form button:focus-visible{color:var(--garis)}
+.portal{font:600 .75rem/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--garis);color:var(--garis);border-radius:.25rem;padding:.25rem .45rem}
+.portal-admin .bar{border-bottom-color:var(--merah)}
+.aksi{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;max-width:48rem;margin:1rem 0 2rem}
+.aksi .panel{margin:0;display:flex;flex-direction:column;gap:.8rem;justify-content:space-between}
+.aksi h2{margin:0}

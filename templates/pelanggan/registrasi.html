@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Registrasi · SmartPark QR{% endblock %}
+{% block content %}
+<h1>Daftarkan kendaraan</h1>
+<p class="lead">Setiap kendaraan mendapat satu QR untuk masuk dan keluar.</p>
+<form method="post" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="nama">Nama lengkap</label>
+  <input id="nama" name="nama" value="{{ form.nama }}" maxlength="100" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{ form.email }}" maxlength="254" required>
+  <label for="nomor_polisi">Nomor polisi</label>
+  <input id="nomor_polisi" name="nomor_polisi" value="{{ form.nomor_polisi }}" placeholder="BH 1234 AB" maxlength="12" required>
+  <label for="jenis">Jenis kendaraan</label>
+  <select id="jenis" name="jenis">
+    <option {{ 'selected' if form.jenis == 'Motor' }}>Motor</option>
+    <option {{ 'selected' if form.jenis == 'Mobil' }}>Mobil</option>
+  </select>
+  <button class="btn primary">Daftarkan kendaraan</button>
+</form>
+{% endblock %}

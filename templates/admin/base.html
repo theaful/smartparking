@@ -1,0 +1,16 @@
+{% extends "dasar.html" %}
+{% block brand_url %}{{ url_for('index') if session.get('admin') else url_for('login') }}{% endblock %}
+{% block nav %}
+  {% if session.get('admin') %}
+    <a href="{{ url_for('index') }}">Ringkasan</a>
+    <a href="{{ url_for('daftar_kendaraan') }}">Kendaraan</a>
+    <a href="{{ url_for('riwayat') }}">Riwayat</a>
+    <a href="{{ url_pelanggan }}" target="_blank" rel="noopener">Portal pelanggan ↗</a>
+    <form method="post" action="{{ url_for('logout') }}" class="nav-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>Keluar admin</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Masuk admin</a>
+  {% endif %}
+{% endblock %}

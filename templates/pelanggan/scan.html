@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ judul }} · SmartPark QR{% endblock %}
+{% block content %}
+<h1>{{ judul }}</h1>
+<p class="lead">{{ petunjuk }}</p>
+<div class="panel">
+  <form method="post" id="form-qr">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="id_qr">ID QR kendaraan</label>
+    <input id="id_qr" name="id_qr" placeholder="SP-XXXXXXXX" maxlength="11" autocomplete="off" required autofocus>
+    <div class="row">
+      <button class="btn primary">{{ tombol }}</button>
+      <button type="button" class="btn" id="btn-kamera">Pindai dengan kamera</button>
+    </div>
+  </form>
+  <div id="reader" hidden></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="{{ url_for('static', filename='scan.js') }}"></script>
+{% endblock %}
